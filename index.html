@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إلى ملكتي ماريانا</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0d0000 0%, #2b0004 50%, #5e000b 100%);
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px 20px;
+            border-radius: 20px;
+            border: 2px solid #8b0000;
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.2);
+            transition: all 0.5s ease;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            color: #ff3344;
+            text-shadow: 0 0 10px rgba(255, 51, 68, 0.5);
+            line-height: 1.5;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: relative;
+            min-height: 80px;
+            width: 100%;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, #8b0000, #ff0000);
+            color: white;
+        }
+
+        .btn-no {
+            background: #333;
+            color: #ccc;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* مرحلة الخاتم */
+        .ring-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+            display: block;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* شاشة النهاية والقط */
+        .cat-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: black;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            display: none;
+        }
+
+        .cat-img {
+            width: 200px;
+            height: 200px;
+            transition: transform 5s linear;
+        }
+
+        .cat-grow {
+            transform: scale(20);
+        }
+
+        .final-msg {
+            font-size: 2rem;
+            color: #ff3344;
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainCard">
+        <h1 id="questionText">يا ملكة ماريانا تحبيني ؟</h1>
+        <div class="btn-group" id="btnGroup">
+            <button class="btn-yes" id="btnYes" onclick="answerYes()">نعم</button>
+            <button class="btn-no" id="btnNo" onmouseenter="moveNoButton()" onclick="moveNoButton()" ontouchstart="moveNoButton(event)">لا</button>
+        </div>
+    </div>
+
+    <!-- شاشة القط النهائية -->
+    <div class="cat-container" id="catScreen">
+        <div class="final-msg">انقلعي على المحادثة عاد</div>
+        <!-- تم استخدام رابط لقطة راقصة متحركة بصيغة GIF -->
+        <img src="https://giphy.com" class="cat-img" id="dancingCat" alt="Dancing Cat">
+    </div>
+
+    <script>
+        let phase = 1; // 1: سؤال الحب، 2: سؤال الزواج، 3: السؤال الإجباري الثاني
+        let noClickCount = 0;
+        
+        const noMessages = [
+            "لا اكبسي نعم",
+            "اضغطي نعم يا قندرة",
+            "حياتي الحلوة اصغطي نعم",
+            "اضغطي نعم اجيبلك ايسكريم",
+            "مابدك ايسكريم طيب شاورما",
+            "اضغطي نعم يا حلوة خلص"
+        ];
+
+        const questionText = document.getElementById('questionText');
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const btnGroup = document.getElementById('btnGroup');
+        const mainCard = document.getElementById('mainCard');
+
+        function moveNoButton(e) {
+            if (e) e.preventDefault(); // منع المشاكل في شاشات اللمس
+
+            if (phase === 1) {
+                if (noClickCount < noMessages.length) {
+                    btnNo.innerText = noMessages[noClickCount];
+                    noClickCount++;
+                } else if (noClickCount === noMessages.length) {
+                    // المرة السابعة: تحويل زر لا إلى زر نعم آخر
+                    btnNo.innerText = "نعم";
+                    btnNo.className = "btn-yes";
+                    btnNo.style.position = "static";
+                    btnNo.onclick = answerYes;
+                    btnNo.onmouseenter = null;
+                    btnNo.ontouchstart = null;
+                    return;
+                }
+            }
+
+            // آلية الهروب الذكي داخل حدود شاشة الهاتف والـ Container الخاص بالأزرار
+            const padding = 10;
+            const groupRect = btnGroup.getBoundingClientRect();
+            const btnRect = btnNo.getBoundingClientRect();
+
+            // حساب أقصى مسافة تحرك مسموحة داخل مجموعة الأزرار
+            const maxX = groupRect.width - btnRect.width - padding;
+            const maxY = 150; // تحديد مدى الحركة العمودية لتجنب الخروج الفوضوي
+
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.floor((Math.random() - 0.5) * maxY);
+
+            btnNo.style.position = "absolute";
+            btnNo.style.left = randomX + "px";
+            btnNo.style.top = randomY + "px";
+        }
+
+        function answerYes() {
+            if (phase === 1) {
+                // الانتقال لمرحلة الزواج
+                phase = 2;
+                mainCard.innerHTML = `
+                    <span class="ring-icon">💍</span>
+                    <h1 id="questionText">هل تقبلين الزواج بيي يا حياتي الجميلة ؟</h1>
+                    <div class="btn-group" id="btnGroup" style="min-height:80px;">
+                        <button class="btn-yes" onclick="triggerFinalAlerts()">نعم قبلت</button>
+                        <button class="btn-no" id="btnNo2" onclick="forcedMarriagePhase()">لا</button>
+                    </div>
+                `;
+            } else if (phase === 3) {
+                triggerFinalAlerts();
+            }
+        }
+
+        function forcedMarriagePhase() {
+            alert("غصب عليك");
+            phase = 3;
+            // فتح الصفحة الجديدة الإجبارية (تعديل نفس الصفحة الحالية لضمان عملها على الهواتف بسلاسة)
+            mainCard.innerHTML = `
+                <span class="ring-icon">💍</span>
+                <h1 id="questionText">أسالك للمرة الثانية تقبلين الزواج بيي؟</h1>
+                <div class="btn-group" style="justify-content: center;">
+                    <button class="btn-yes" onclick="triggerFinalAlerts()">نعم</button>
+                </div>
+            `;
+        }
+
+        function triggerFinalAlerts() {
+            // الرسائل المنبثقة بالترتيب
+            alert("زووط");
+            alert("زوووووط");
+            alert("زوط");
+            alert("كلي زق");
+
+            // إظهار شاشة القط النهائية والرسالة الرئيسية
+            mainCard.style.display = "none";
+            const catScreen = document.getElementById('catScreen');
+            const dancingCat = document.getElementById('dancingCat');
+            
+            catScreen.style.display = "flex";
+
+            // بعد 5 ثوانٍ، القط يكبر ويأكل الموقع
+            setTimeout(() => {
+                dancingCat.classList.add('cat-grow');
+                setTimeout(() => {
+                    catScreen.innerHTML = "";
+                    document.body.style.background = "black";
+                }, 4500); // اختفاء كل شيء بعد التضخم التام للقط
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
